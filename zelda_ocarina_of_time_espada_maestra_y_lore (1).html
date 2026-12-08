@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Legend of Zelda - Espada Maestra y Códice de Lore N64</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #07090d;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* =========================================================
+           1. ESCENA INICIAL: TEMPLO DEL TIEMPO Y ESPADA EN LA ROCA
+           ========================================================= */
+        #intro-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            background: radial-gradient(circle at 50% 18%, #1e3a5f 0%, #0d1726 48%, #04070c 100%);
+            overflow: hidden;
+            transition: opacity 0.85s ease, transform 0.85s ease;
+        }
+
+        #intro-screen.fade-out {
+            opacity: 0;
+            transform: scale(1.08);
+            pointer-events: none;
+        }
+
+        /* Rayos de luz celestial del Templo del Tiempo */
+        .temple-light-beam {
+            position: absolute;
+            top: -15%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(92vw, 680px);
+            height: 115%;
+            background: conic-gradient(
+                from 165deg at 50% 0%,
+                transparent 0deg,
+                rgba(147, 197, 253, 0.14) 12deg,
+                rgba(253, 224, 71, 0.18) 25deg,
+                rgba(147, 197, 253, 0.12) 38deg,
+                transparent 50deg
+            );
+            filter: blur(14px);
+            pointer-events: none;
+            animation: beamPulse 5s ease-in-out infinite alternate;
+        }
+
+        @keyframes beamPulse {
+            0% { opacity: 0.65; transform: translateX(-50%) scaleX(0.95); }
+            100% { opacity: 1; transform: translateX(-50%) scaleX(1.06); }
+        }
+
+        /* Contenedor interactivo de la Espada Maestra y el Pedestal */
+        #pedestal-trigger {
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.25s ease;
+            z-index: 10;
+        }
+
+        #pedestal-trigger:hover:not(.pulling) {
+            transform: translateY(-4px) scale(1.02);
+        }
+
+        #pedestal-trigger:hover:not(.pulling) #master-sword-svg {
+            filter: drop-shadow(0 0 24px rgba(96, 165, 250, 0.95)) drop-shadow(0 0 42px rgba(250, 204, 21, 0.7));
+        }
+
+        #master-sword-svg {
+            transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+            filter: drop-shadow(0 0 14px rgba(96, 165, 250, 0.6));
+            transform-origin: center bottom;
+        }
+
+        /* Animación al sacar la Espada Maestra */
+        #pedestal-trigger.pulling #master-sword-svg {
+            transform: translateY(-135px) scale(1.12);
+            filter: drop-shadow(0 0 36px #ffffff) drop-shadow(0 0 70px #fde047);
+        }
+
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-4px, 3px); }
+            40% { transform: translate(4px, -2px); }
+            60% { transform: translate(-3px, -3px); }
+            80% { transform: translate(3px, 2px); }
+        }
+
+        .shaking {
+            animation: screenShake 0.45s ease-in-out 2;
+        }
+
+        #white-flash {
+            position: fixed;
+            inset: 0;
+            background: #ffffff;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 60;
+            transition: opacity 0.55s ease;
+        }
+
+        .zelda-title-font {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* =========================================================
+           2. MENÚ DE PAUSA ESTILO OCARINA OF TIME (N64) + LORE
+           ========================================================= */
+        #menu-screen {
+            display: none;
+            min-height: 100vh;
+            background: radial-gradient(circle at center, #1b221e 0%, #090c0a 100%);
+            padding: 10px 8px 18px;
+        }
+
+        /* Tipografía con borde negro estilo N64 */
+        .n64-text {
+            font-weight: 800;
+            text-shadow:
+                -1.5px -1.5px 0 #000,
+                 1.5px -1.5px 0 #000,
+                -1.5px  1.5px 0 #000,
+                 1.5px  1.5px 0 #000,
+                 0px    3px   4px rgba(0, 0, 0, 0.9);
+        }
+
+        .n64-banner-font {
+            font-family: 'Caveat', cursive;
+            letter-spacing: 0.03em;
+            text-shadow:
+                -1.5px -1.5px 0 #000,
+                 1.5px -1.5px 0 #000,
+                -1.5px  1.5px 0 #000,
+                 1.5px  1.5px 0 #000,
+                 0px    3px   4px rgba(0, 0, 0, 0.95);
+        }
+
+        /* Barra de vida (Corazones) y Barra de Magia */
+        .magic-bar-outer {
+            background: #09150b;
+            border: 2.5px solid #e5e7eb;
+            box-shadow: 0 0 0 2px #000, inset 0 2px 4px rgba(0, 0, 0, 0.85);
+            border-radius: 4px;
+            height: 15px;
+            overflow: hidden;
+        }
+
+        .magic-bar-inner {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(180deg, #4ade80 0%, #16a34a 55%, #15803d 100%);
+        }
+
+        /* Botones superiores Return (Rojo), Save (Verde), Decide (Azul) */
+        .n64-orb-btn {
+            border-radius: 9999px;
+            border: 2.5px solid rgba(255, 255, 255, 0.45);
+            box-shadow:
+                0 4px 8px rgba(0, 0, 0, 0.85),
+                inset 0 4px 6px rgba(255, 255, 255, 0.4),
+                inset 0 -4px 8px rgba(0, 0, 0, 0.6);
+            transition: transform 0.12s ease, filter 0.15s ease;
+            cursor: pointer;
+        }
+        .n64-orb-btn:hover {
+            filter: brightness(1.18);
+            transform: scale(1.06);
+        }
+        .n64-orb-btn:active {
+            transform: scale(0.95);
+        }
+
+        .orb-return { background: radial-gradient(circle at 35% 30%, #ef4444, #991b1b 75%, #450a0a); }
+        .orb-save   { background: radial-gradient(circle at 35% 30%, #22c55e, #15803d 75%, #052e16); }
+        .orb-decide { background: radial-gradient(circle at 35% 30%, #3b82f6, #1d4ed8 75%, #172554); }
+
+        /* Tablero principal verde oliva texturizado estilo N64 */
+        .n64-board {
+            background:
+                radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.06) 0%, transparent 45%),
+                linear-gradient(160deg, #3c4f3d 0%, #2a382b 48%, #1e291f 100%);
+            border: 4px solid #576e58;
+            box-shadow:
+                inset 0 0 28px rgba(0, 0, 0, 0.78),
+                0 12px 30px rgba(0, 0, 0, 0.9),
+                0 0 0 3px #0c120d;
+            border-radius: 14px;
+            position: relative;
+            transition: background 0.4s ease, border-color 0.4s ease;
+        }
+
+        /* Variantes de color según la pestaña Z / R */
+        .n64-board.theme-fallen {
+            background: linear-gradient(160deg, #4f3d28 0%, #382a1b 50%, #261c11 100%);
+            border-color: #7d6242;
+        }
+        .n64-board.theme-child {
+            background: linear-gradient(160deg, #3b284f 0%, #271a36 50%, #191024 100%);
+            border-color: #6b4c8c;
+        }
+        .n64-board.theme-adult {
+            background: linear-gradient(160deg, #273e5c 0%, #1a2b42 50%, #111c2b 100%);
+            border-color: #466b9c;
+        }
+        .n64-board.theme-wild {
+            background: linear-gradient(160deg, #1f444a 0%, #132d33 50%, #0b1c21 100%);
+            border-color: #38828f;
+        }
+
+        /* Efecto de giro 3D de panel N64 */
+        .panel-flip {
+            animation: panelFlipAnim 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes panelFlipAnim {
+            0% { transform: perspective(900px) rotateY(-12deg) scale(0.97); opacity: 0.65; }
+            100% { transform: perspective(900px) rotateY(0deg) scale(1); opacity: 1; }
+        }
+
+        /* Botones laterales Z y R */
+        .n64-trigger {
+            background: linear-gradient(180deg, #6b7280 0%, #374151 60%, #1f2937 100%);
+            border: 3px solid #9ca3af;
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.85), inset 0 2px 3px rgba(255, 255, 255, 0.4);
+            color: #111827;
+            font-weight: 900;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+            cursor: pointer;
+            transition: transform 0.12s ease, filter 0.15s ease;
+        }
+        .n64-trigger:hover {
+            filter: brightness(1.15);
+            transform: scale(1.06);
+        }
+        .n64-trigger:active {
+            transform: scale(0.93);
+        }
+
+        /* Ranuras de selección de Crónicas */
+        .equip-slot {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.42) 100%);
+            border: 2px solid rgba(255, 255, 255, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+        .equip-slot:hover {
+            background: radial-gradient(circle, rgba(250, 204, 21, 0.2) 0%, rgba(0, 0, 0, 0.48) 100%);
+            border-color: rgba(250, 204, 21, 0.55);
+            transform: scale(1.04);
+        }
+        .equip-slot.equipped {
+            border-color: rgba(250, 204, 21, 0.95);
+            box-shadow: inset 0 0 12px rgba(250, 204, 21, 0.42);
+            background: radial-gradient(circle, rgba(250, 204, 21, 0.22) 0%, rgba(0, 0, 0, 0.55) 100%);
+        }
+
+        /* Cursor blanco de 4 esquinas estilo Ocarina of Time */
+        .n64-cursor {
+            position: absolute;
+            inset: -4px;
+            pointer-events: none;
+            z-index: 20;
+            animation: cursorPulse 0.95s ease-in-out infinite alternate;
+        }
+
+        @keyframes cursorPulse {
+            0% { transform: scale(0.96); opacity: 0.9; }
+            100% { transform: scale(1.04); opacity: 1; }
+        }
+
+        .cursor-corner {
+            position: absolute;
+            width: 11px;
+            height: 11px;
+            border-color: #ffffff;
+            border-style: solid;
+            filter: drop-shadow(0 0 3px #000000);
+        }
+        .cc-tl { top: 0; left: 0; border-width: 3px 0 0 3px; }
+        .cc-tr { top: 0; right: 0; border-width: 3px 3px 0 0; }
+        .cc-bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; }
+        .cc-br { bottom: 0; right: 0; border-width: 0 3px 3px 0; }
+
+        /* Pergamino / Códice Antiguo Sheikah para lectura extensa de Lore */
+        .lore-parchment {
+            background: radial-gradient(ellipse at top, #17211a 0%, #090e0b 90%);
+            border: 3px solid #2d4233;
+            box-shadow: inset 0 0 30px #000000, 0 4px 12px rgba(0, 0, 0, 0.75);
+            border-radius: 10px;
+            position: relative;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #eab308 #0c140e;
+        }
+
+        .lore-parchment::-webkit-scrollbar {
+            width: 8px;
+        }
+        .lore-parchment::-webkit-scrollbar-track {
+            background: #0c140e;
+            border-radius: 8px;
+        }
+        .lore-parchment::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #facc15, #a16207);
+            border-radius: 8px;
+            border: 1px solid #0c140e;
+        }
+
+        .lore-section-tag {
+            display: inline-block;
+            background: rgba(234, 179, 8, 0.15);
+            border: 1px solid rgba(250, 204, 21, 0.45);
+            color: #fde047;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        /* Banner inferior estilo N64 */
+        .n64-bottom-banner {
+            background: linear-gradient(180deg, #334155 0%, #1e293b 50%, #0f172a 100%);
+            border: 3px solid #64748b;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.9), inset 0 1px 2px rgba(255, 255, 255, 0.35);
+            border-radius: 10px;
+        }
+
+        /* Notificación flotante de guardado */
+        #save-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-80px);
+            background: linear-gradient(180deg, #166534, #052e16);
+            border: 3px solid #4ade80;
+            padding: 10px 26px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.85);
+            z-index: 80;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #save-toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Destello blanco de transición al extraer la espada -->
+    <div id="white-flash"></div>
+
+    <!-- Notificación estilo N64 al presionar "Save" -->
+    <div id="save-toast">
+        <p id="toast-message" class="n64-text text-green-300 text-base sm:text-lg tracking-wide">
+            ¡Crónica guardada en el Libro de Mudora!
+        </p>
+    </div>
+
+    <!-- =====================================================================
+         PANTALLA 1: TEMPLO DEL TIEMPO - ESPADA MAESTRA EN LA ROCA
+    ====================================================================== -->
+    <section id="intro-screen" aria-label="Templo del Tiempo - Espada Maestra">
+        <!-- Rayo de luz celestial -->
+        <div class="temple-light-beam"></div>
+
+        <!-- Partículas doradas flotantes en Canvas -->
+        <canvas id="temple-particles" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+        <!-- Encabezado superior -->
+        <header class="relative z-10 text-center pt-7 sm:pt-10 px-4">
+            <p class="text-xs sm:text-sm tracking-[0.35em] text-amber-300/90 uppercase font-semibold mb-1">
+                Templo del Tiempo • Hyrule
+            </p>
+            <h1 class="zelda-title-font text-2xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-amber-300 to-amber-600 drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">
+                LA ESPADA MAESTRA
+            </h1>
+        </header>
+
+        <!-- Centro interactivo: La Espada Maestra incrustada en el Pedestal de Piedra -->
+        <div id="pedestal-trigger" onclick="pullMasterSword()" role="button" tabindex="0" aria-label="Extraer la Espada Maestra de la roca" class="my-auto px-4">
+            <svg id="pedestal-scene-svg" viewBox="0 0 360 410" class="w-64 sm:w-80 md:w-96 h-auto overflow-visible">
+                <defs>
+                    <linearGradient id="bladeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#94a3b8"/>
+                        <stop offset="35%" stop-color="#f8fafc"/>
+                        <stop offset="50%" stop-color="#ffffff"/>
+                        <stop offset="65%" stop-color="#cbd5e1"/>
+                        <stop offset="100%" stop-color="#64748b"/>
+                    </linearGradient>
+
+                    <linearGradient id="hiltBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#60a5fa"/>
+                        <stop offset="45%" stop-color="#2563eb"/>
+                        <stop offset="100%" stop-color="#1e3a8a"/>
+                    </linearGradient>
+
+                    <linearGradient id="goldGem" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fef08a"/>
+                        <stop offset="50%" stop-color="#eab308"/>
+                        <stop offset="100%" stop-color="#a16207"/>
+                    </linearGradient>
+
+                    <linearGradient id="stoneTop" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#64748b"/>
+                        <stop offset="100%" stop-color="#334155"/>
+                    </linearGradient>
+
+                    <linearGradient id="stoneFront" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#475569"/>
+                        <stop offset="55%" stop-color="#1e293b"/>
+                        <stop offset="100%" stop-color="#0f172a"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Sombra proyectada en el suelo -->
+                <ellipse cx="180" cy="378" rx="135" ry="22" fill="rgba(0,0,0,0.75)"/>
+
+                <!-- Base inferior del pedestal -->
+                <polygon points="45,365 315,365 295,335 65,335" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+                <polygon points="65,335 295,335 275,310 85,310" fill="#334155" stroke="#0f172a" stroke-width="3"/>
+
+                <!-- GRUPO DE LA ESPADA MAESTRA (Se eleva al hacer clic) -->
+                <g id="master-sword-svg">
+                    <!-- Pomo dorado -->
+                    <ellipse cx="180" cy="34" rx="10" ry="13" fill="url(#goldGem)" stroke="#422006" stroke-width="2"/>
+                    <!-- Empuñadura -->
+                    <rect x="172" y="44" width="16" height="58" rx="4" fill="#1e40af" stroke="#0f172a" stroke-width="2.5"/>
+                    <path d="M172 54 L188 62 M172 68 L188 76 M172 82 L188 90" stroke="#60a5fa" stroke-width="2.5"/>
+
+                    <!-- Guarda Alada Azul -->
+                    <path d="M180 96
+                             C164 96, 152 104, 142 110
+                             L110 92 L120 116 L104 122 L134 132
+                             C148 134, 164 128, 180 128
+                             C196 128, 212 134, 226 132
+                             L256 122 L240 116 L250 92 L218 110
+                             C208 104, 196 96, 180 96 Z"
+                          fill="url(#hiltBlue)" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+
+                    <!-- Gema amarilla central de la guarda -->
+                    <polygon points="180,103 190,114 180,125 170,114" fill="url(#goldGem)" stroke="#422006" stroke-width="2"/>
+
+                    <!-- Hoja de la Espada Maestra -->
+                    <polygon points="166,128 194,128 192,275 180,302 168,275" fill="url(#bladeGrad)" stroke="#1e293b" stroke-width="2.5"/>
+                    <!-- Filo central -->
+                    <line x1="180" y1="128" x2="180" y2="294" stroke="#94a3b8" stroke-width="2"/>
+                    <!-- Trifuerza grabada en la hoja -->
+                    <g transform="translate(180, 154) scale(0.65)" fill="#eab308" stroke="#713f12" stroke-width="1.2">
+                        <polygon points="0,-14 -12,6 12,6"/>
+                        <polygon points="-12,6 -24,26 0,26"/>
+                        <polygon points="12,6 0,26 24,26"/>
+                    </g>
+                </g>
+
+                <!-- BLOQUE PRINCIPAL DEL PEDESTAL DE PIEDRA -->
+                <polygon points="95,235 265,235 282,315 78,315" fill="url(#stoneFront)" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+                <!-- Cara superior del pedestal -->
+                <polygon points="118,214 242,214 265,235 95,235" fill="url(#stoneTop)" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+
+                <!-- Ranura oscura donde entra la hoja -->
+                <ellipse cx="180" cy="225" rx="22" ry="5" fill="#020617" stroke="#94a3b8" stroke-width="1.2"/>
+
+                <!-- Grabado de la Trifuerza en el frente de la roca -->
+                <g transform="translate(180, 272)" fill="none" stroke="#facc15" stroke-width="2.5" opacity="0.88">
+                    <polygon points="0,-20 -18,10 18,10"/>
+                    <polygon points="-18,10 -36,40 0,40"/>
+                    <polygon points="18,10 0,40 36,40"/>
+                </g>
+
+                <!-- Grietas y detalles de piedra -->
+                <path d="M105 248 L122 262 L116 276" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M254 252 L238 270 L246 290" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+
+        <!-- Instrucción inferior -->
+        <footer class="relative z-10 text-center pb-8 sm:pb-12 px-4">
+            <p id="pull-prompt" class="zelda-title-font text-base sm:text-xl text-amber-200 tracking-wider animate-pulse">
+                ✦ Haz clic en la Espada Maestra para extraerla de la roca ✦
+            </p>
+            <p class="text-xs sm:text-sm text-slate-300/80 mt-1.5">
+                Desbloquea el Códice de Lore y Cronología de The Legend of Zelda
+            </p>
+        </footer>
+    </section>
+
+    <!-- =====================================================================
+         PANTALLA 2: MENÚ DE PAUSA N64 - ENCICLOPEDIA DE LORE DE ZELDA
+    ====================================================================== -->
+    <main id="menu-screen" class="max-w-5xl mx-auto">
+        <!-- BARRA SUPERIOR HUD: Corazones, Barra de Magia y Botones Return / Save / Decide -->
+        <header class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1 sm:px-3">
+            <!-- Vida y Magia -->
+            <div class="flex flex-col gap-1">
+                <div id="hearts-container" class="flex flex-col gap-0.5" aria-label="Corazones de vida">
+                    <!-- Generado dinámicamente con SVG -->
+                </div>
+                <div class="magic-bar-outer w-44 sm:w-56">
+                    <div class="magic-bar-inner"></div>
+                </div>
+            </div>
+
+            <!-- Botones de Acción N64: Return (Rojo), Save (Verde), Decide (Azul) -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="returnToPedestal()" class="n64-orb-btn orb-return px-3.5 sm:px-5 py-1.5 sm:py-2" title="Volver a la Espada en la Roca">
+                    <span class="n64-text text-sm sm:text-lg text-white">Return</span>
+                </button>
+                <button onclick="saveGameAction()" class="n64-orb-btn orb-save px-3.5 sm:px-5 py-1.5 sm:py-2" title="Guardar lectura actual">
+                    <span class="n64-text text-sm sm:text-lg text-white">Save</span>
+                </button>
+                <button onclick="decideAction()" class="n64-orb-btn orb-decide px-3.5 sm:px-5 py-1.5 sm:py-2" title="Fijar crónica seleccionada">
+                    <span class="n64-text text-sm sm:text-lg text-white">Decide</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- CONTENEDOR CENTRAL CON TRIGGERS Z Y R -->
+        <div class="relative flex items-center justify-center gap-1 sm:gap-2">
+            <!-- Trigger Izquierdo [Z] -->
+            <button onclick="switchTimelineEra(-1)" aria-label="Era Anterior Z"
+                class="n64-trigger w-9 sm:w-12 h-20 sm:h-24 rounded-l-2xl text-lg sm:text-2xl shrink-0">
+                Z
+            </button>
+
+            <!-- TABLERO PRINCIPAL DEL SUBMENÚ (CRÓNICAS DE HYRULE) -->
+            <div id="n64-main-board" class="n64-board w-full p-3 sm:p-5">
+                <!-- Encabezado de la Era Actual + Selector Rápido de Eras -->
+                <div class="flex flex-col items-center justify-center mb-3">
+                    <span id="era-subtitle" class="text-[11px] sm:text-xs font-extrabold tracking-[0.22em] text-amber-300/90 uppercase">
+                        CRONOLOGÍA OFICIAL DE HYRULE • I / V
+                    </span>
+                    <h2 id="subscreen-title" class="n64-text text-lg sm:text-2xl md:text-3xl tracking-[0.12em] text-stone-100 uppercase text-center">
+                        ERA DEL MITO Y UNIFICACIÓN
+                    </h2>
+                    <!-- Píldoras indicadoras de las 5 eras -->
+                    <div id="era-dots" class="flex flex-wrap justify-center gap-1.5 mt-2">
+                        <!-- Generado por JS -->
+                    </div>
+                </div>
+
+                <!-- CONTENEDOR DIVIDIDO: RELIQUIAS DE JUEGOS (IZQUIERDA) + CÓDICE DE LORE EXTENSO (DERECHA) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
+                    
+                    <!-- Columna Izquierda: Emblemas/Reliquias de cada entrega de la Era seleccionada -->
+                    <div class="lg:col-span-4 flex flex-col justify-between bg-black/25 border-2 border-white/10 rounded-xl p-2.5 sm:p-3">
+                        <div>
+                            <p class="n64-text text-xs text-amber-200/90 uppercase tracking-wider mb-2 text-center">
+                                Selecciona una Crónica
+                            </p>
+                            <div id="games-grid" class="grid grid-cols-3 lg:grid-cols-2 gap-2 sm:gap-2.5">
+                                <!-- Slots de juegos generados dinámicamente -->
+                            </div>
+                        </div>
+
+                        <!-- Ficha rápida de la entrega activa -->
+                        <div class="mt-3 pt-2.5 border-t border-white/10 text-center">
+                            <p id="selected-game-year" class="text-[11px] font-bold text-amber-300 uppercase tracking-widest">
+                                Lanzamiento: 2011 • Wii
+                            </p>
+                            <p id="selected-game-triforce" class="text-xs text-stone-300 mt-0.5">
+                                Reliquia: Espada Divina / Trifuerza Completa
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Columna Derecha: Pergamino / Códice Extenso de Lore -->
+                    <article id="lore-scroll-container" class="lg:col-span-8 lore-parchment h-[320px] sm:h-[370px] p-4 sm:p-5 text-left">
+                        <!-- Cabecera del Lore -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-amber-500/25">
+                            <div>
+                                <span id="lore-era-badge" class="lore-section-tag mb-1.5">Origen de la Leyenda</span>
+                                <h3 id="lore-game-title" class="zelda-title-font text-xl sm:text-2xl font-extrabold text-amber-200 leading-tight">
+                                    The Legend of Zelda: Skyward Sword
+                                </h3>
+                            </div>
+                            <div id="lore-emblem-large" class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-400/40 flex items-center justify-center text-2xl shrink-0">
+                                🕊️
+                            </div>
+                        </div>
+
+                        <!-- Cuerpo de texto extenso dividido en secciones temáticas -->
+                        <div id="lore-content-body" class="space-y-4 text-sm sm:text-[15px] leading-relaxed text-stone-200 font-normal">
+                            <!-- Contenido inyectado dinámicamente -->
+                        </div>
+                    </article>
+
+                </div>
+            </div>
+
+            <!-- Trigger Derecho [R] -->
+            <button onclick="switchTimelineEra(1)" aria-label="Siguiente Era R"
+                class="n64-trigger w-9 sm:w-12 h-20 sm:h-24 rounded-r-2xl text-lg sm:text-2xl shrink-0">
+                R
+            </button>
+        </div>
+
+        <!-- PIE DE PÁGINA HUD: Contador de Rupias y Banner de Selección -->
+        <footer class="flex flex-col sm:flex-row items-center justify-between gap-2 mt-2.5 px-1 sm:px-3">
+            <!-- Contador de Rupias (308 como en la imagen zelda.jpg) -->
+            <div class="flex items-center gap-2 self-start sm:self-center">
+                <!-- Icono Rupia Verde -->
+                <svg viewBox="0 0 24 36" class="w-5 h-7 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+                    <polygon points="12,1 22,9 22,27 12,35 2,27 2,9" fill="#22c55e" stroke="#052e16" stroke-width="2"/>
+                    <polygon points="12,6 17,11 17,25 12,30 7,25 7,11" fill="#86efac" opacity="0.6"/>
+                </svg>
+                <span class="n64-text text-xl sm:text-2xl text-white tracking-wider">308</span>
+            </div>
+
+            <!-- Banner Inferior Central ("To Select Item" / Nombre del juego seleccionado) -->
+            <div class="n64-bottom-banner w-full sm:w-auto sm:min-w-[360px] md:min-w-[460px] py-2 px-5 text-center">
+                <p id="bottom-banner-text" class="n64-banner-font text-xl sm:text-2xl text-amber-100">
+                    Códice: Skyward Sword (El Origen)
+                </p>
+            </div>
+
+            <!-- Indicador de teclas rápidas (Z / R) -->
+            <div class="hidden md:flex items-center gap-1.5 text-xs text-stone-400">
+                <span class="bg-stone-800 border border-stone-600 px-1.5 py-0.5 rounded">Z</span>
+                <span>/</span>
+                <span class="bg-stone-800 border border-stone-600 px-1.5 py-0.5 rounded">R</span>
+                <span>Cambiar Era</span>
+            </div>
+        </footer>
+    </main>
+
+    <!-- =====================================================================
+         LÓGICA INTERACTIVA, ENCICLOPEDIA DE LORE Y SINTETIZADOR DE AUDIO N64
+    ====================================================================== -->
+    <script>
+        /* -------------------- 1. SINTETIZADOR DE EFECTOS DE SONIDO (WEB AUDIO API) -------------------- */
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        // Fanfarria luminosa al sacar la Espada Maestra de la roca
+        function playSwordPullSound() {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const notes = [392.00, 493.88, 587.33, 783.99, 987.77, 1174.66]; // G4 B4 D5 G5 B5 D6
+            notes.forEach((freq, idx) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+                osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+
+                gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+                gain.gain.exponentialRampToValueAtTime(0.16, now + idx * 0.09 + 0.04);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.9);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + idx * 0.09);
+                osc.stop(now + idx * 0.09 + 0.95);
+            });
+        }
+
+        // Sonido clásico de cursor / selección en Ocarina of Time
+        function playEquipSound() {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(660, now);
+            osc.frequency.setValueAtTime(990, now + 0.045);
+
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.15);
+        }
+
+        // Sonido de giro de pestaña Z / R
+        function playTabFlipSound() {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(520, now + 0.16);
+
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.19);
+        }
+
+        /* -------------------- 2. PARTÍCULAS DORADAS EN EL TEMPLO DEL TIEMPO -------------------- */
+        const canvas = document.getElementById('temple-particles');
+        const ctx2d = canvas.getContext('2d');
+        let particles = [];
+        let burstMode = false;
+
+        function resizeParticleCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeParticleCanvas);
+        resizeParticleCanvas();
+
+        for (let i = 0; i < 45; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 2.6 + 1,
+                vy: -(Math.random() * 0.6 + 0.25),
+                vx: (Math.random() - 0.5) * 0.35,
+                alpha: Math.random() * 0.8 + 0.2
+            });
+        }
+
+        function animateTempleParticles() {
+            ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.y += burstMode ? p.vy * 8 : p.vy;
+                p.x += p.vx;
+                if (p.y < -10) {
+                    p.y = canvas.height + 10;
+                    p.x = Math.random() * canvas.width;
+                }
+                ctx2d.beginPath();
+                ctx2d.arc(p.x, p.y, burstMode ? p.r * 1.5 : p.r, 0, Math.PI * 2);
+                ctx2d.fillStyle = `rgba(253, 224, 71, ${p.alpha})`;
+                ctx2d.shadowBlur = 10;
+                ctx2d.shadowColor = '#fde047';
+                ctx2d.fill();
+            });
+            requestAnimationFrame(animateTempleParticles);
+        }
+        animateTempleParticles();
+
+        /* -------------------- 3. EXTRAER LA ESPADA MAESTRA DE LA ROCA -------------------- */
+        let isPulling = false;
+
+        document.getElementById('pedestal-trigger').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                pullMasterSword();
+            }
+        });
+
+        function pullMasterSword() {
+            if (isPulling) return;
+            isPulling = true;
+            burstMode = true;
+
+            const trigger = document.getElementById('pedestal-trigger');
+            const introScreen = document.getElementById('intro-screen');
+            const flashOverlay = document.getElementById('white-flash');
+            const menuScreen = document.getElementById('menu-screen');
+            const promptText = document.getElementById('pull-prompt');
+
+            playSwordPullSound();
+            trigger.classList.add('pulling');
+            introScreen.classList.add('shaking');
+            promptText.textContent = '¡Has empuñado la Espada Maestra!';
+
+            // Destello blanco celestial
+            setTimeout(() => {
+                flashOverlay.style.opacity = '1';
+            }, 850);
+
+            // Transición hacia el Menú de Equipo y Códice de Lore
+            setTimeout(() => {
+                introScreen.classList.add('fade-out');
+                flashOverlay.style.opacity = '0';
+                menuScreen.style.display = 'block';
+                renderHearts();
+                initLoreEncyclopedia();
+            }, 1350);
+
+            setTimeout(() => {
+                introScreen.style.display = 'none';
+                introScreen.classList.remove('shaking');
+                burstMode = false;
+            }, 2200);
+        }
+
+        // Botón rojo "Return" para volver a ver la Espada en la Roca
+        function returnToPedestal() {
+            playTabFlipSound();
+            isPulling = false;
+            burstMode = false;
+
+            const trigger = document.getElementById('pedestal-trigger');
+            const introScreen = document.getElementById('intro-screen');
+            const menuScreen = document.getElementById('menu-screen');
+            const promptText = document.getElementById('pull-prompt');
+
+            trigger.classList.remove('pulling');
+            promptText.textContent = '✦ Haz clic en la Espada Maestra para extraerla de la roca ✦';
+            menuScreen.style.display = 'none';
+            introScreen.style.display = 'flex';
+            requestAnimationFrame(() => {
+                introScreen.classList.remove('fade-out');
+            });
+        }
+
+        /* -------------------- 4. RENDERIZADO DE CORAZONES HUD (COMO EN ZELDA.JPG) -------------------- */
+        function renderHearts() {
+            const container = document.getElementById('hearts-container');
+            container.innerHTML = '';
+
+            // Fila 1: 10 corazones completos; Fila 2: 5 corazones completos
+            const rows = [10, 5];
+            rows.forEach(count => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'flex items-center gap-0.5';
+                for (let i = 0; i < count; i++) {
+                    rowDiv.innerHTML += `
+                        <svg viewBox="0 0 24 22" class="w-3.5 h-3.5 sm:w-4 sm:h-4 drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
+                            <path d="M12 20.5 C12 20.5 2 13.8 2 6.8 C2 3.6 4.5 1.5 7.3 1.5 C9.3 1.5 11.1 2.6 12 4.3 C12.9 2.6 14.7 1.5 16.7 1.5 C19.5 1.5 22 3.6 22 6.8 C22 13.8 12 20.5 12 20.5 Z"
+                                  fill="#ef4444" stroke="#ffffff" stroke-width="1.8"/>
+                            <ellipse cx="7.2" cy="5.5" rx="2" ry="1.2" fill="#fca5a5" transform="rotate(-25 7.2 5.5)"/>
+                        </svg>
+                    `;
+                }
+                container.appendChild(rowDiv);
+            });
+        }
+
+        /* -------------------- 5. BASE DE DATOS EXTENSA DE LORE Y CRONOLOGÍA DE ZELDA -------------------- */
+        const zeldaLoreEras = [
+            {
+                id: 'myth',
+                eraNumber: 'I / V',
+                title: 'ERA DEL MITO Y UNIFICACIÓN',
+                theme: '',
+                shortName: 'Mito y Origen',
+                games: [
+                    {
+                        id: 'skyward_sword',
+                        shortTitle: 'Skyward Sword',
+                        fullTitle: 'The Legend of Zelda: Skyward Sword',
+                        release: '2011 • Nintendo Wii / Switch',
+                        relic: 'Espada Divina & Trifuerza Completa',
+                        emblem: '🕊️',
+                        badge: 'El Principio de Todos los Tiempos',
+                        sections: [
+                            {
+                                heading: 'La Creación del Mundo y la Guerra Antigua',
+                                text: 'Antes del inicio del tiempo, tres diosas doradas descendieron sobre el caos: Din (Diosa del Poder), Nayru (Diosa de la Sabiduría) y Farore (Diosa del Valor). Al partir hacia los cielos, dejaron atrás la reliquia omnipotente conocida como la Trifuerza, capaz de conceder cualquier deseo a quien posea un equilibrio perfecto entre las tres virtudes. Codiciando este poder divino, el Heraldo de la Muerte (Demise), líder de las hordas demoníacas, emergió de las grietas de la tierra arrasando las tierras de la superficie. Para proteger tanto la Trifuerza como a los supervivientes humanos, la diosa Hylia elevó una porción de la tierra hacia las nubes, creando Altárea (Skyloft), y selló temporalmente al Heraldo en el Fondo del Abismo sacrificando su propia inmortalidad para reencarnar como una mortal: Zelda.'
+                            },
+                            {
+                                heading: 'La Forja de la Espada Maestra',
+                                text: 'Siglos después en Altárea, el joven caballero Link emprende un viaje hacia las tierras inferiores guiado por Fay (Fi), el espíritu que habita en la Espada Divina. A través de los templos del Bosque de Farone, el Volcán de Eldin y el Desierto de Lanayru, Link purifica su espíritu y templa su hoja en las tres Llamas Sagradas de las Diosas: la Llama de Farore, la Llama de Nayru y la Llama de Din. Gracias a este ritual sagrado, la Espada Divina evoluciona definitivamente en la legendaria Espada Maestra, el arma destructora del mal que solo puede ser empuñada por el alma del héroe elegido.'
+                            },
+                            {
+                                heading: 'La Maldición Eterna del Heraldo',
+                                text: 'Aunque Link logra reclamar la Trifuerza completa para destruir al Heraldo en el presente, el brujo Grahim viaja al pasado para resucitar a su amo en todo su esplendor. En un duelo final más allá del tiempo, Link derrota al Heraldo de la Muerte y sella su conciencia residual dentro de la Espada Maestra. Sin embargo, antes de desvanecerse, el rey demonio pronuncia una maldición inquebrantable: su odio y su esencia demoníaca reencarnarán eternamente para perseguir a aquellos que lleven la sangre de la diosa (Zelda) y el espíritu del héroe (Link), dando origen al ciclo interminable de luz y oscuridad en Hyrule.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'minish_cap',
+                        shortTitle: 'The Minish Cap',
+                        fullTitle: 'The Legend of Zelda: The Minish Cap',
+                        release: '2004 • Game Boy Advance',
+                        relic: 'Espada Cuádruple & Gorro Minish',
+                        emblem: '🧢',
+                        badge: 'La Era de la Fuerza',
+                        sections: [
+                            {
+                                heading: 'El Regalo de los Diminutos Minish',
+                                text: 'Tras el descenso de los habitantes de Altárea y la fundación del Reino de Hyrule, el mundo estuvo a punto de sucumbir nuevamente ante legiones de monstruos. En la hora más oscura, los Minish (conocidos como Picori en lengua humana), seres diminutos visibles únicamente para los niños de corazón puro, descendieron del cielo para entregar a un joven héroe una hoja dorada y la Fuerza Dorada (Light Force). Con ellas, el héroe selló las tinieblas en un cofre mágico, inaugurando un festival centenario en honor a los Picori.'
+                            },
+                            {
+                                heading: 'Vaati y la Espada Cuádruple',
+                                text: 'Durante el centésimo Festival Minish, el hechicero Vaati —un antiguo aprendiz Minish corrompido por la maldad de los corazones humanos— rompe el sello del cofre creyendo que la Fuerza Dorada oculta en su interior le otorgará poderes divinos, petrificando además a la Princesa Zelda. Link se embarca entonces junto a Ezero, un sabio Minish transformado en gorro parlante por el propio Vaati, para recolectar los cuatro elementos sagrados (Tierra, Fuego, Agua y Viento) y restaurar la Espada Cuádruple.'
+                            },
+                            {
+                                heading: 'El Nacimiento de un Demonio del Viento',
+                                text: 'Cuando Vaati descubre que la verdadera Fuerza Dorada reside en el interior de la Princesa Zelda, absorbe gran parte de su esencia para transformarse en un poderoso demonio hechicero. Link utiliza el poder de la Espada Cuádruple —capaz de dividir al portador en cuatro copias idénticas— para derrotar a Vaati y restaurar la paz en el reino, dejando un sello que perduraría generaciones hasta los eventos de Four Swords.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'ocarina_of_time',
+                        shortTitle: 'Ocarina of Time',
+                        fullTitle: 'The Legend of Zelda: Ocarina of Time',
+                        release: '1998 • Nintendo 64',
+                        relic: 'Ocarina del Tiempo & Trifuerza Dividida',
+                        emblem: '🎶',
+                        badge: 'El Eje de la Cronología',
+                        sections: [
+                            {
+                                heading: 'La Guerra Civil de Hyrule y el Héroe del Tiempo',
+                                text: 'Antes de los eventos de Ocarina of Time, una sangrienta guerra civil devastó Hyrule hasta que el Rey logró unificar todas las regiones bajo una sola corona. Una madre hyliana huyó hacia el Bosque Kokiri para salvar a su hijo recién nacido, confiándoselo al venerado Venerable Árbol Deku. Ese niño, Link, creció creyendo ser un Kokiri sin hada hasta que el hada Navi acude a él por orden del Árbol Deku, quien ha sido maldecido por un misterioso hombre del desierto.'
+                            },
+                            {
+                                heading: 'La Traición de Ganondorf y el Sello de 7 Años',
+                                text: 'Ganondorf Dragmire, único varón nacido en un siglo entre las guerreras Gerudo del desierto, jura falsa lealtad al Rey de Hyrule mientras busca las tres Piedras Espirituales necesarias para abrir la Puerta del Tiempo en el Templo del Tiempo. Cuando Link reúne las piedras y extrae la Espada Maestra de su pedestal, abre sin saberlo el camino hacia el Reino Sagrado. Ganondorf irrumpe tras él y toca la Trifuerza; sin embargo, al no tener un corazón equilibrado, la reliquia se divide en tres fragmentos: Ganondorf conserva la Trifuerza del Poder, Zelda recibe la Sabiduría y Link obtiene el Valor. Al ser demasiado joven para ser el Héroe del Tiempo, el espíritu de Link queda sellado durante siete años.'
+                            },
+                            {
+                                heading: 'El Despertar de los Sabios y la Fractura Temporal',
+                                text: 'Al despertar como adulto siete años después, Link encuentra un Hyrule en ruinas gobernado con puño de hierro por Ganondorf. Con ayuda de Sheik (la Princesa Zelda disfrazada) y la Ocarina del Tiempo, Link viaja por los templos del Bosque, Fuego, Agua, Sombras y Espíritu para despertar a los Seis Sabios (Saria, Darunia, Ruto, Impa, Nabooru y Rauru). En el enfrentamiento final en la cima de su torre, Ganondorf utiliza la Trifuerza del Poder para convertirse en la bestia Ganon, pero es derrotado y sellado en el Reino Sagrado. Al final, Zelda devuelve a Link a su infancia, fracturando la historia de Hyrule en tres líneas temporales paralelas.'
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'fallen',
+                eraNumber: 'II / V',
+                title: 'LÍNEA DEL HÉROE CAÍDO',
+                theme: 'theme-fallen',
+                shortName: 'Héroe Caído',
+                games: [
+                    {
+                        id: 'alttp',
+                        shortTitle: 'A Link to the Past',
+                        fullTitle: 'The Legend of Zelda: A Link to the Past',
+                        release: '1991 • Super Nintendo (SNES)',
+                        relic: 'Trifuerza Dorada & Mundo Oscuro',
+                        emblem: '🔺',
+                        badge: 'La Guerra del Sello',
+                        sections: [
+                            {
+                                heading: 'La Derrota del Héroe y el Mundo Oscuro',
+                                text: 'En esta rama de la historia, Ganondorf logra derrotar al Héroe del Tiempo en la batalla final de Ocarina of Time, arrebatando los fragmentos de la Sabiduría y el Valor para reunir la Trifuerza completa. Con su deseo corrupto, transforma el antiguo Reino Sagrado en el tenebroso Mundo Oscuro. Los Siete Sabios, encabezados por la Princesa Zelda y protegidos por los Caballeros de Hyrule en una batalla desesperada conocida como la Guerra del Sello, logran encerrar a Ganon dentro del Mundo Oscuro.'
+                            },
+                            {
+                                heading: 'El Mago Agahnim y las Doncellas',
+                                text: 'Siglos más tarde, un misterioso hechicero llamado Agahnim —quien resulta ser un alter ego mágico creado por el propio Ganon para romper el sello desde el interior— derroca al Rey de Hyrule y comienza a enviar al Mundo Oscuro a las siete doncellas descendientes de los Sabios antiguos, incluida la Princesa Zelda. Guiado por la voz telepática de Zelda, un joven llamado Link recupera los tres colgantes de la virtud para reclamar nuevamente la Espada Maestra en los Bosques Perdidos.'
+                            },
+                            {
+                                heading: 'La Restauración de la Edad de Oro',
+                                text: 'Tras derrotar a Agahnim en la Torre del Castillo de Hyrule, Link es arrastrado al Mundo Oscuro, un reflejo distorsionado y monstruoso de Hyrule donde quienes entran sin la Perla de la Luna se transforman en un reflejo de su alma. Link rescata a las siete doncellas de sus mazmorras de cristal, mejora la Espada Maestra a su forma Dorada en la Pirámide del Poder y derrota definitivamente a Ganon, utilizando la Trifuerza para deshacer todo el mal provocado por el rey demonio.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'links_awakening',
+                        shortTitle: "Link's Awakening",
+                        fullTitle: "The Legend of Zelda: Link's Awakening",
+                        release: '1993 • Game Boy / Switch',
+                        relic: 'Instrumentos de las Sirenas & Pez del Viento',
+                        emblem: '🐋',
+                        badge: 'El Sueño de la Isla Koholint',
+                        sections: [
+                            {
+                                heading: 'El Naufragio en la Isla Koholint',
+                                text: 'Tras derrotar a Ganon y restaurar la paz en Hyrule, el mismo Link de A Link to the Past parte en un viaje marítimo hacia tierras lejanas para entrenar ante posibles amenazas futuras. En el camino de regreso, una tormenta sobrenatural destruye su embarcación y lo arroja inconsciente a las playas de la misteriosa Isla Koholint, donde es rescatado por Marin —una joven con un asombroso parecido a la Princesa Zelda— y su padre Tarin.'
+                            },
+                            {
+                                heading: 'El Enigma del Huevo del Pez del Viento',
+                                text: 'Un búho enigmático revela a Link que la única forma de abandonar la isla es despertar al Pez del Viento, una deidad cósmica que duerme dentro de un gigantesco huevo en la cima del Monte Tamaranch. Para lograrlo, Link debe reunir los ocho Instrumentos de las Sirenas escondidos en las mazmorras de la isla, enfrentándose a las Pesadillas que buscan mantener al Pez del Viento sumido en un sueño eterno.'
+                            },
+                            {
+                                heading: 'La Verdad Melancólica de Koholint',
+                                text: 'A medida que avanza su travesía, Link descubre una verdad desgarradora inscrita en los antiguos muros del Templo del Rostro: la Isla Koholint, sus bosques, sus aldeanos e incluso la propia Marin no existen en el mundo real, sino que son un sueño colectivo generado por la mente del Pez del Viento. Despertarlo significa salvarse a sí mismo y liberar a la deidad, pero al precio de que toda la isla y sus habitantes se desvanezcan para siempre.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'zelda_1_2',
+                        shortTitle: 'Zelda I & II (NES)',
+                        fullTitle: 'The Legend of Zelda & The Adventure of Link',
+                        release: '1986 - 1987 • NES',
+                        relic: 'Trifuerza del Valor & el Sueño de Zelda I',
+                        emblem: '🛡️',
+                        badge: 'La Era del Declive',
+                        sections: [
+                            {
+                                heading: 'La Fragmentación de la Trifuerza de la Sabiduría',
+                                text: 'Generaciones después de la Edad de Oro, Hyrule entra en un lento declive tras la tragedia de la primera Princesa Zelda, puesta bajo un hechizo de sueño eterno por un mago al servicio de un príncipe ambicioso (motivo por el cual toda mujer nacida en la familia real recibe el nombre de Zelda). Siglos después, un resucitado Ganon invade Hyrule con un ejército de oscuridad y roba la Trifuerza del Poder. Antes de ser capturada, la Princesa Zelda de esa época divide la Trifuerza de la Sabiduría en ocho fragmentos y los oculta por todo el reino.'
+                            },
+                            {
+                                heading: 'La Primera Aventura de Link',
+                                text: 'La nodriza Impa escapa del castillo y encuentra a un joven viajero llamado Link, quien salva a la anciana de los esbirros de Ganon. Link recorre las nueve mazmorras subterráneas del reino en ruinas, reúne los ocho fragmentos de la Sabiduría, derrota a Ganon con las Flechas de Plata y rescata a la Princesa Zelda.'
+                            },
+                            {
+                                heading: 'La Prueba de la Trifuerza del Valor',
+                                text: 'Años más tarde, al cumplir dieciséis años, aparece la marca de la Trifuerza en el dorso de la mano izquierda de Link. Impa lo conduce al Palacio del Norte, donde yace dormida la primera Princesa Zelda. Para despertarla, Link debe romper las barreras mágicas de seis palacios repartidos por el continente, vencer a su propia sombra (Dark Link) en el Gran Palacio y reclamar la Trifuerza del Valor, reuniendo finalmente las tres piezas sagradas.'
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'child',
+                eraNumber: 'III / V',
+                title: 'LÍNEA DEL NIÑO',
+                theme: 'theme-child',
+                shortName: 'Línea del Niño',
+                games: [
+                    {
+                        id: 'majoras_mask',
+                        shortTitle: "Majora's Mask",
+                        fullTitle: "The Legend of Zelda: Majora's Mask",
+                        release: '2000 • Nintendo 64',
+                        relic: 'Máscara de Majora & Fiera Deidad',
+                        emblem: '🎭',
+                        badge: 'El Ciclo de los Tres Días',
+                        sections: [
+                            {
+                                heading: 'En Busca de un Amigo Perdido en Términa',
+                                text: 'Tras advertir a la Princesa Zelda en su infancia sobre los planes de Ganondorf y evitar así la caída de Hyrule, el joven Héroe del Tiempo se adentra en los Bosques Perdidos montado en Epona en busca de su hada Navi. Allí es emboscado por Skull Kid, quien lleva puesta la ancestral y maldita Máscara de Majora —un artefacto utilizado en rituales de hechicería por una antigua tribu desaparecida— y roba tanto a Epona como la Ocarina del Tiempo.'
+                            },
+                            {
+                                heading: 'La Caída de la Luna en 72 Horas',
+                                text: 'Al perseguirlo, Link cae a un mundo paralelo llamado Términa, cuyo centro es la Ciudad Reloj. Poseído por el espíritu maligno de la máscara, Skull Kid ha desviado la Luna de su órbita para que se estrelle contra la tierra en exactamente tres días (72 horas), destruyendo el mundo entero. Con la ayuda del misterioso Vendedor de Máscaras Felices y la Canción del Tiempo, Link queda atrapado en un bucle temporal de tres días.'
+                            },
+                            {
+                                heading: 'Sanando las Penas y los Cuatro Gigantes',
+                                text: 'A lo largo del bucle temporal, Link obtiene máscaras que contienen las almas de héroes caídos (Deku, Goron y Zora), libera a los Cuatro Gigantes guardianes de los pantanos, montañas, océanos y cañones de Ikana, y consuela las tragedias personales de los habitantes de Términa. En el interior de la Luna, Link recibe la Máscara de la Fiera Deidad y purifica el mal de Majora, devolviendo la paz a Términa antes de continuar su viaje.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'twilight_princess',
+                        shortTitle: 'Twilight Princess',
+                        fullTitle: 'The Legend of Zelda: Twilight Princess',
+                        release: '2006 • GameCube / Wii',
+                        relic: 'Sombra Fundida & Espejo del Crepúsculo',
+                        emblem: '🐺',
+                        badge: 'La Invasión del Crepúsculo',
+                        sections: [
+                            {
+                                heading: 'La Ejecución Fallida de Ganondorf',
+                                text: 'Gracias a la advertencia de Link niño en el pasado, Ganondorf fue capturado antes de tocar la Trifuerza y condenado a muerte en el Patíbulo del Desierto por los Sabios Antiguos. Sin embargo, debido a una "broma divina", Ganondorf despertó inexplicablemente con la Trifuerza del Poder en su mano, sobrevivió a la espada de los Sabios y fue desterrado de emergencia a través del Espejo del Crepúsculo hacia el Reino del Crepúsculo, hogar de los descendientes de los antiguos intrusos mágicos (los Twili).'
+                            },
+                            {
+                                heading: 'Midna y el Héroe Transformado en Lobo',
+                                text: 'Siglos después en el Reino del Crepúsculo, Ganondorf se aparece como un dios ante el usurpador Zant y le otorga poder oscuro para derrocar a la legítima princesa Midna y envolver Hyrule en un manto de crepúsculo. Link, un joven pastor de la aldea Ordon descendiente del Héroe del Tiempo, es arrastrado al crepúsculo y transformado en un lobo bestial debido a la Trifuerza del Valor que reside en él. Midna se alía con Link para reunir los fragmentos de la Sombra Fundida y recuperar el trono de su pueblo.'
+                            },
+                            {
+                                heading: 'La Unión de la Luz y las Sombras',
+                                text: 'Tras purificar los Espíritus de la Luz, reclamar la Espada Maestra en la Arboleda Sagrada (donde también aprende técnicas de esgrima del espíritu del Héroe del Tiempo, el Stalfos Dorado) y recomponer el Espejo del Crepúsculo, Link y Midna derrotan a Zant y enfrentan a Ganondorf en el Castillo de Hyrule. Con el sacrificio temporal de Midna y la ayuda de la Princesa Zelda, Link atraviesa el corazón de Ganondorf con la Espada Maestra, provocando que la Trifuerza del Poder lo abandone y acabe con su vida. Al despedirse, Midna destruye el Espejo del Crepúsculo con una lágrima para proteger ambos mundos.'
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'adult',
+                eraNumber: 'IV / V',
+                title: 'LÍNEA DEL ADULTO',
+                theme: 'theme-adult',
+                shortName: 'Línea del Adulto',
+                games: [
+                    {
+                        id: 'wind_waker',
+                        shortTitle: 'The Wind Waker',
+                        fullTitle: 'The Legend of Zelda: The Wind Waker',
+                        release: '2002 • GameCube / Wii U',
+                        relic: 'Batuta de los Vientos & Gran Mar',
+                        emblem: '⛵',
+                        badge: 'El Gran Diluvio de los Dioses',
+                        sections: [
+                            {
+                                heading: 'La Ausencia del Héroe y el Hundimiento de Hyrule',
+                                text: 'En la línea temporal donde Link adulto derrotó a Ganondorf y luego fue enviado de regreso a su infancia por Zelda, ese mundo quedó huérfano del espíritu del Héroe del Tiempo. Siglos más tarde, Ganondorf logró romper el sello del Reino Sagrado y emergió con furia sobre Hyrule. Al no aparecer ningún héroe para detenerlo, el pueblo rezó a las diosas; en respuesta, los dioses ordenaron a los elegidos huir a las cimas de las montañas más altas e inundaron todo el reino de Hyrule bajo un océano infinito, congelando el castillo en el tiempo bajo las aguas.'
+                            },
+                            {
+                                heading: 'El Héroe de los Vientos y Tetra',
+                                text: 'Generaciones después, en la Isla Initia dentro del Gran Mar, un niño llamado Link recibe las ropas verdes tradicionales al cumplir la edad del héroe legendario. Cuando un ave gigante al servicio de Ganondorf secuestra a su hermana Abril confundiéndola con la descendiente de la familia real, Link zarpa junto a la capitana pirata Tetra y el parlante barco Mascarón Rojo (quien resulta ser Daphnes Nohansen Hyrule, el último rey de la antigua Hyrule).'
+                            },
+                            {
+                                heading: 'El Adiós Definitivo al Antiguo Hyrule',
+                                text: 'Link demuestra ser un nuevo héroe forjando su propio valor: despierta a los sabios Medli y Makore para devolver el poder destructor a la Espada Maestra y rescata los ocho fragmentos perdidos de la Trifuerza del Valor del fondo del océano. En el enfrentamiento final bajo el mar, antes de que Ganondorf pueda pedir su deseo sobre la Trifuerza reunida, el Rey Daphnes toca la reliquia y desea que Hyrule sea borrada para siempre por las aguas, dando esperanza y un nuevo futuro a Link y Tetra. Link clava la Espada Maestra en la frente de Ganondorf, convirtiéndolo en piedra junto al reino sumergido.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'phantom_spirit',
+                        shortTitle: 'Phantom & Spirit Tracks',
+                        fullTitle: 'Phantom Hourglass & Spirit Tracks',
+                        release: '2007 - 2009 • Nintendo DS',
+                        relic: 'Reloj Espectral & Vías Sagradas',
+                        emblem: '🚂',
+                        badge: 'La Fundación de Nueva Hyrule',
+                        sections: [
+                            {
+                                heading: 'El Rey del Mar y el Reloj Espectral',
+                                text: 'Tras dejar atrás el reino hundido de Hyrule, Link y Tetra navegan en busca de un nuevo continente donde fundar una tierra libre del pasado. En su travesía se topan con el misterioso Barco Fantasma que convierte a Tetra en piedra. Link se alía con el capitán Linebeck y el hada Ciela para explorar el Reino del Rey del Mar, usando el Reloj Espectral y la Espada Espectral para derrotar a Bellum, un parásito devorador de fuerza vital.'
+                            },
+                            {
+                                heading: 'El Nacimiento de Nueva Hyrule y las Vías Sagradas',
+                                text: 'Tiempo después, Link y Tetra descubren finalmente un vasto continente virgen y fundan Nueva Hyrule. Antes de su llegada, los Espíritus del Bien habían librado una guerra contra el Rey Demonio Mallard, encadenándolo bajo tierra mediante una gigantesca red de vías de ferrocarril sagradas que convergían en la Torre de los Espíritus.'
+                            },
+                            {
+                                heading: 'La Princesa Fantasma y el Maquinista Real',
+                                text: 'Cien años después de la fundación de Nueva Hyrule, el canciller Makivelo traiciona a la joven Princesa Zelda (nieta de Tetra), separando su alma de su cuerpo para usarlo como recipiente de resurrección del demonio Mallard. El espíritu de Zelda se une a un joven aprendiz de maquinista llamado Link, poseyendo armaduras Espectro para resolver acertijos juntos y restaurar las Vías Sagradas en su tren espiritual, derrotando definitivamente a Mallard.'
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'wild',
+                eraNumber: 'V / V',
+                title: 'ERA DEL CATACLISMO Y LA LÁGRIMA',
+                theme: 'theme-wild',
+                shortName: 'Cataclismo y Zonai',
+                games: [
+                    {
+                        id: 'botw',
+                        shortTitle: 'Breath of the Wild',
+                        fullTitle: 'The Legend of Zelda: Breath of the Wild',
+                        release: '2017 • Wii U / Nintendo Switch',
+                        relic: 'Piedra Sheikah & Bestias Divinas',
+                        emblem: '👁️',
+                        badge: '10,000 Años Después del Mito',
+                        sections: [
+                            {
+                                heading: 'La Tecnología Ancestral Sheikah',
+                                text: 'Al final de todas las líneas temporales, tras incontables ciclos de destrucción y renacimiento, Hyrule alcanzó una era de prosperidad tecnológica sin precedentes gracias a la tribu Sheikah. Hace 10,000 años, cuando Ganon el Cataclismo amenazó el reino, los Sheikah construyeron cuatro colosales Bestias Divinas (Vah Ruta, Vah Rudania, Vah Medoh y Vah Naboris) y un ejército de Guardianes autónomos que, junto al héroe de la Espada Maestra y la princesa de sangre divina, sellaron la calamidad.'
+                            },
+                            {
+                                heading: 'La Tragedia de Hace Cien Años',
+                                text: 'Un siglo antes del despertar de Link, los hyrulianos excavaron las reliquias Sheikah anticipando el regreso del Cataclismo. La Princesa Zelda luchó desesperadamente por despertar su poder sagrado en las fuentes de la Sabiduría, el Poder y el Valor mientras Link era elegido como su caballero escolta tras empuñar la Espada Maestra. Sin embargo, Ganon el Cataclismo emergió inesperadamente desde las profundidades del Castillo de Hyrule, corrompió a los Guardianes y a las Bestias Divinas y acabó con los cuatro Elegidos (Mipha, Daruk, Revali y Urbosa). Link cayó mortalmente herido protegiendo a Zelda, quien finalmente despertó su poder para contener a Ganon en el castillo mientras Link era llevado al Santuario de la Vida.'
+                            },
+                            {
+                                heading: 'El Despertar en un Hyrule Salvaje',
+                                text: 'Cien años después, Link despierta sin recuerdos guiado por la voz de Zelda y la Piedra Sheikah. A lo largo de un Hyrule vasto y salvaje, Link recupera su memoria perdida, libera los espíritus de los cuatro Elegidos dentro de las Bestias Divinas, extrae nuevamente la Espada Maestra del Bosque Kolog y derrota tanto a Ganon el Cataclismo como a su forma colosal de Ganon Bestia de las Tinieblas, liberando a Zelda tras un siglo de resistencia.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'totk',
+                        shortTitle: 'Tears of the Kingdom',
+                        fullTitle: 'The Legend of Zelda: Tears of the Kingdom',
+                        release: '2023 • Nintendo Switch',
+                        relic: 'Piedras Secretas Zonai & Espada Sagrada',
+                        emblem: '🐉',
+                        badge: 'La Guerra del Destierro y el Dragón Blanco',
+                        sections: [
+                            {
+                                heading: 'El Origen Zonai y la Guerra del Destierro',
+                                text: 'Al explorar los túneles prohibidos bajo el Castillo de Hyrule para investigar el origen del Aura Maligna, Link y Zelda descubren el cuerpo momificado del verdadero Rey Demonio: Ganondorf, sellado desde la fundación misma del reino por el brazo del rey Rauru, perteneciente a la antigua y divina raza Zonai que descendió de los cielos. Al despertarse, Ganondorf destruye la Espada Maestra, hiere gravemente el brazo derecho de Link y envía a Zelda diez mil años atrás en el tiempo hasta la época de Rauru y la reina Sonia.'
+                            },
+                            {
+                                heading: 'El Sacrificio Inmortal de la Princesa Zelda',
+                                text: 'En el pasado remoto, Zelda presencia cómo Ganondorf asesina a la reina Sonia para robar su Piedra Secreta Zonai, convirtiéndose en el Rey Demonio y desatando la Guerra del Destierro. Rauru se sacrifica sellando a Ganondorf bajo tierra, dejando el destino del reino en manos de Zelda y del futuro Link. Cuando la Espada Maestra dañada viaja a través del tiempo hasta las manos de Zelda en el pasado, ella descubre el ritual prohibido de la "draconificación": al tragar su propia Piedra Secreta, Zelda renuncia a su forma humana y a su conciencia para convertirse en el eterno Dragón Blanco, nutriendo y reparando la Espada Maestra con su luz sagrada durante milenios en lo alto de los cielos.'
+                            },
+                            {
+                                heading: 'La Unión de los Sabios y la Caída del Rey Demonio',
+                                text: 'En el presente, Link recibe el brazo derecho de Rauru, explora las islas celestes y el oscuro Subsuelo de Hyrule, y despierta a los nuevos Sabios (Tureli, Yunobo, Sidon, Riju y el espíritu de Mineru). Tras reclamar la Espada Maestra restaurada de la frente del Dragón Blanco, Link desciende a las profundidades y derrota a Ganondorf incluso después de que este se transforme en el Dragón Negro. Gracias al poder combinado de Rauru y Sonia a través del brazo de Link, Zelda recupera su forma humana en los cielos de Hyrule.'
+                            }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        let currentEraIndex = 0;
+        let currentGameIndex = 0;
+
+        function initLoreEncyclopedia() {
+            renderEraIndicators();
+            renderEraGames();
+            selectLoreGame(0, false);
+        }
+
+        function renderEraIndicators() {
+            const dotsContainer = document.getElementById('era-dots');
+            dotsContainer.innerHTML = '';
+
+            zeldaLoreEras.forEach((era, idx) => {
+                const isActive = idx === currentEraIndex;
+                const btn = document.createElement('button');
+                btn.onclick = () => jumpToEra(idx);
+                btn.className = `px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition cursor-pointer border ${
+                    isActive
+                        ? 'bg-amber-400 text-slate-950 border-white shadow-[0_0_10px_rgba(250,204,21,0.75)]'
+                        : 'bg-black/40 text-stone-300 border-white/15 hover:bg-white/10'
+                }`;
+                btn.textContent = `${idx + 1}. ${era.shortName}`;
+                dotsContainer.appendChild(btn);
+            });
+        }
+
+        function renderEraGames() {
+            const era = zeldaLoreEras[currentEraIndex];
+            const grid = document.getElementById('games-grid');
+            grid.innerHTML = '';
+
+            era.games.forEach((game, idx) => {
+                const isSelected = idx === currentGameIndex;
+                const slot = document.createElement('div');
+                slot.className = `equip-slot flex-col p-2 text-center ${isSelected ? 'equipped' : ''}`;
+                slot.onclick = () => selectLoreGame(idx, true);
+
+                slot.innerHTML = `
+                    <span class="text-2xl sm:text-3xl mb-1 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">${game.emblem}</span>
+                    <span class="n64-text text-[10px] sm:text-xs leading-tight text-amber-100 line-clamp-2">${game.shortTitle}</span>
+                    ${isSelected ? `
+                        <div id="n64-selection-cursor" class="n64-cursor">
+                            <span class="cursor-corner cc-tl"></span>
+                            <span class="cursor-corner cc-tr"></span>
+                            <span class="cursor-corner cc-bl"></span>
+                            <span class="cursor-corner cc-br"></span>
+                        </div>
+                    ` : ''}
+                `;
+                grid.appendChild(slot);
+            });
+        }
+
+        function selectLoreGame(gameIdx, playSound = true) {
+            if (playSound) playEquipSound();
+            currentGameIndex = gameIdx;
+
+            const era = zeldaLoreEras[currentEraIndex];
+            const game = era.games[currentGameIndex];
+
+            // Actualizar cuadrícula para mover cursor y borde equipado
+            renderEraGames();
+
+            // Actualizar metadatos de la ficha izquierda y banner inferior
+            document.getElementById('selected-game-year').textContent = `Lanzamiento: ${game.release}`;
+            document.getElementById('selected-game-triforce').textContent = `Reliquia: ${game.relic}`;
+            document.getElementById('bottom-banner-text').textContent = `Códice: ${game.shortTitle} (${era.shortName})`;
+
+            // Actualizar cabecera del pergamino derecho
+            document.getElementById('lore-era-badge').textContent = game.badge;
+            document.getElementById('lore-game-title').textContent = game.fullTitle;
+            document.getElementById('lore-emblem-large').textContent = game.emblem;
+
+            // Renderizar secciones extensas de lore
+            const contentBody = document.getElementById('lore-content-body');
+            contentBody.innerHTML = game.sections.map(sec => `
+                <section class="bg-black/30 border-l-4 border-amber-400/80 pl-3.5 pr-2 py-2 rounded-r-lg">
+                    <h4 class="font-extrabold text-amber-300 text-sm sm:text-base mb-1.5 tracking-wide">
+                        ✦ ${sec.heading}
+                    </h4>
+                    <p class="text-stone-200/95 leading-relaxed text-justify">
+                        ${sec.text}
+                    </p>
+                </section>
+            `).join('');
+
+            // Reiniciar el scroll del pergamino al inicio suavemente
+            const scrollBox = document.getElementById('lore-scroll-container');
+            scrollBox.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function jumpToEra(eraIdx) {
+            if (eraIdx === currentEraIndex) return;
+            playTabFlipSound();
+            currentEraIndex = eraIdx;
+            currentGameIndex = 0;
+            applyEraChanges();
+        }
+
+        function switchTimelineEra(direction) {
+            playTabFlipSound();
+            currentEraIndex = (currentEraIndex + direction + zeldaLoreEras.length) % zeldaLoreEras.length;
+            currentGameIndex = 0;
+            applyEraChanges();
+        }
+
+        function applyEraChanges() {
+            const current = zeldaLoreEras[currentEraIndex];
+            const board = document.getElementById('n64-main-board');
+
+            board.classList.remove('theme-fallen', 'theme-child', 'theme-adult', 'theme-wild', 'panel-flip');
+            void board.offsetWidth;
+            if (current.theme) board.classList.add(current.theme);
+            board.classList.add('panel-flip');
+
+            document.getElementById('era-subtitle').textContent = `CRONOLOGÍA OFICIAL DE HYRULE • ${current.eraNumber}`;
+            document.getElementById('subscreen-title').textContent = current.title;
+
+            renderEraIndicators();
+            selectLoreGame(0, false);
+        }
+
+        // Soporte para teclas Z y R en teclado
+        window.addEventListener('keydown', (e) => {
+            if (document.getElementById('menu-screen').style.display === 'block') {
+                if (e.key.toLowerCase() === 'z' || e.key === 'ArrowLeft') switchTimelineEra(-1);
+                if (e.key.toLowerCase() === 'r' || e.key === 'ArrowRight') switchTimelineEra(1);
+            }
+        });
+
+        /* -------------------- 6. BOTONES SUPERIORES SAVE Y DECIDE -------------------- */
+        function saveGameAction() {
+            playEquipSound();
+            const currentGame = zeldaLoreEras[currentEraIndex].games[currentGameIndex];
+            const toast = document.getElementById('save-toast');
+            document.getElementById('toast-message').textContent = `¡Progreso guardado leyendo "${currentGame.shortTitle}"!`;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2600);
+        }
+
+        function decideAction() {
+            playEquipSound();
+            const currentGame = zeldaLoreEras[currentEraIndex].games[currentGameIndex];
+            document.getElementById('bottom-banner-text').textContent = `Crónica fijada: ${currentGame.fullTitle}`;
+        }
+    </script>
+</body>
+</html>
